@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
+import { AppUpdateProvider } from "./components/AppUpdate";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { SettingsProvider } from "./settings/SettingsContext";
 import { applyTheme, loadSettings } from "./lib/settings";
@@ -14,7 +15,9 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
     <ErrorBoundary>
       <SettingsProvider>
-        <App />
+        <AppUpdateProvider>
+          <App />
+        </AppUpdateProvider>
       </SettingsProvider>
     </ErrorBoundary>
   </React.StrictMode>,

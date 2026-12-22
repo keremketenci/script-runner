@@ -38,5 +38,16 @@
     "copyright": "Copyright © 2026 Kerem Ketenci",
     "shortDescription": "Browse and run your personal scripts from one place",
     "longDescription": "A desktop app for browsing script folders and running scripts in an embedded terminal, with run settings, sequences and a run history."
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDM0QTNCNjdDQzNFQjRGQUIKUldTclQrdkRmTGFqTkpjdm5iQXRLZkVVbmF2OUlmSFBIZHFKQ1Y1SHVFNFZrY0pFKzFERHRaNzIK",
+      "endpoints": [
+        "https://github.com/keremketenci/script-runner/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
   }
 }

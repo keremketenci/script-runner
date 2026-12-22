@@ -1,0 +1,10 @@
+Portable build
+
+This file makes the program portable: while it sits next to the exe, all settings and data are
+stored in the "data" folder here instead of your Windows user folder. Delete it to use the
+normal folders.
+
+Keep the program in a folder you can write to (not "Program Files").
+
+Updates: the program tells you when a new version is out. Download the new portable zip and
+replace the exe; keep the "data" folder.

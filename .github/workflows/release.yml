@@ -1,6 +1,8 @@
-# Builds the installers for Windows, macOS and Linux on GitHub's machines and attaches
-# them to a draft release. Runs when a version tag such as v0.9.0 is pushed, or by hand
-# from the Actions tab. Based on https://v2.tauri.app/distribute/pipelines/github/
+# Builds the installers for Windows, macOS and Linux and a Windows portable zip on GitHub's
+# machines and attaches them to a draft release. Runs when a version tag such as v0.9.0 is
+# pushed, or by hand from the Actions tab. Also signs the update files and uploads latest.json
+# for the in-app updater: needs the secret TAURI_SIGNING_PRIVATE_KEY (see "In-app updates" in
+# the README). Based on https://v2.tauri.app/distribute/pipelines/github/
 name: release
 
 on:
@@ -59,14 +61,38 @@ jobs:
         run: npm ci
 
       - name: Build and upload installers
+        id: tauri
         uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: v__VERSION__
           releaseName: script-runner v__VERSION__
-          releaseBody: Installers for Windows, macOS and Linux. Interpreters such as Python are not included.
+          releaseBody: Installers for Windows, macOS and Linux. Without installing, use the portable .zip (Windows) or the .AppImage (Linux). Interpreters such as Python are not included.
           # A draft is only visible to you until you publish it on GitHub
           releaseDraft: true
           prerelease: false
-          args: ${{ matrix.args }}
+          # latest.json points Windows at the .exe installer
+          updaterJsonPreferNsis: true
+          # Updater files are only made here, so local builds work without the signing key
+          args: --config src-tauri/tauri.release.conf.json ${{ matrix.args }}
+
+      - name: Upload the Windows portable zip
+        if: matrix.platform == 'windows-latest'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $product = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).productName
+          $exe = (cargo metadata --no-deps --format-version 1 --manifest-path src-tauri/Cargo.toml | ConvertFrom-Json).packages[0].name
+          New-Item -ItemType Directory portable | Out-Null
+          Copy-Item "src-tauri/target/release/$exe.exe" "portable/$product.exe"
+          Copy-Item packaging/portable.txt portable/portable.txt
+          # GitHub turns spaces in file names into dots, like in the installer names
+          $zip = "$($product)_${{ steps.tauri.outputs.appVersion }}_x64-portable.zip".Replace(" ", ".")
+          Compress-Archive -Path portable/* -DestinationPath $zip
+          $url = "https://uploads.github.com/repos/${{ github.repository }}/releases/${{ steps.tauri.outputs.releaseId }}/assets?name=$zip"
+          Invoke-RestMethod -Method Post -Uri $url -InFile $zip -ContentType "application/zip" `
+            -Headers @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = "application/vnd.github+json" }

@@ -312,6 +312,18 @@ pub fn stop_session(state: State<'_, SessionState>) {
     state.stop();
 }
 
+/// True while a script runs; the in-app updater asks before an update stops it.
+#[tauri::command]
+pub fn session_running(state: State<'_, SessionState>) -> bool {
+    state.is_running()
+}
+
+/// Stops a running script right before an update is installed, which closes the app.
+#[tauri::command]
+pub fn stop_before_update(state: State<'_, SessionState>) {
+    state.stop_before_quit();
+}
+
 /// Closes the app after the user confirmed it, stopping a running script first.
 #[tauri::command]
 pub fn quit_app(app: AppHandle, state: State<'_, SessionState>) {

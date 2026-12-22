@@ -1,17 +1,30 @@
 mod browser;
 mod config;
 mod history;
+mod portable;
 mod runner;
 mod session;
+mod update;
 
 use session::SessionState;
+use tauri::utils::config::AppDirectoriesOverride;
 use tauri::{Emitter, Manager, RunEvent, WindowEvent};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let mut context = tauri::generate_context!();
+    // Portable build: moves the app data folder (config.json, history.json) and the
+    // webview's data (localStorage) next to the exe
+    if let Some(dir) = portable::data_dir() {
+        context.config_mut().app.app_directories_override = Some(AppDirectoriesOverride::Root(dir));
+    }
+
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        // In-app updates from the GitHub releases
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .manage(SessionState::default())
         .invoke_handler(tauri::generate_handler![
             browser::list_dir,
@@ -40,7 +53,10 @@ pub fn run() {
             session::write_to_session,
             session::resize_session,
             session::stop_session,
-            session::quit_app
+            session::session_running,
+            session::stop_before_update,
+            session::quit_app,
+            update::update_info
         ])
         .on_window_event(|window, event| {
             // Closing the window while a script runs would kill it without warning, so ask
@@ -52,7 +68,7 @@ pub fn run() {
                 let _ = window.emit("close-requested", ());
             }
         })
-        .build(tauri::generate_context!())
+        .build(context)
         .expect("error while building tauri application")
         .run(|app, event| {
             // Do not leave a running script behind when the app closes

@@ -14,6 +14,8 @@ export interface Settings {
   sidebarCompact: boolean;
   /** Part of the main column's height used by the terminal, from 0 to 1 */
   terminalShare: number;
+  /** Look for a new app version on GitHub at start. */
+  checkUpdates: boolean;
 }
 
 /** Allowed sizes. The layout also caps them by the window size, so nothing can be dragged away. */
@@ -54,6 +56,7 @@ function getDefaultSettings(): Settings {
     sidebarWidth: SIDEBAR_WIDTH.initial,
     sidebarCompact: false,
     terminalShare: TERMINAL_SHARE.initial,
+    checkUpdates: true,
   };
 }
 
@@ -92,6 +95,7 @@ export function loadSettings(): Settings {
         TERMINAL_SHARE.min,
         TERMINAL_SHARE.max,
       ),
+      checkUpdates: parsed.checkUpdates !== false,
     };
   } catch {
     return defaults;

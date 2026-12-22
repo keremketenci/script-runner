@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/shadcn/ui/dialog";
 import { AppSidebar } from "@/components/AppSidebar";
+import { AppUpdateBanner } from "@/components/AppUpdate";
 import { FileBrowser } from "@/components/FileBrowser";
 import { ResizeHandle } from "@/components/ResizeHandle";
 import { FolderSidebar } from "@/components/FolderSidebar";
@@ -191,6 +192,7 @@ export default function App() {
       <header className="flex h-14 items-center justify-end gap-2 px-4">
         <SettingsPanel />
       </header>
+      <AppUpdateBanner />
 
       <div className="flex min-h-0 flex-1 px-4 pb-4">
         {config && (
