@@ -11,8 +11,8 @@ const LATEST_JSON: &str = "/latest/download/latest.json";
 pub struct UpdateInfo {
     name: String,
     version: String,
-    /// The updater can replace this copy. Otherwise (portable build, .deb / .rpm) a new version
-    /// is only offered as a link to the release page.
+    /// This copy can update itself, the portable build with `portable_update.rs`. Otherwise
+    /// (.deb / .rpm) a new version is only offered as a link to the release page.
     self_update: bool,
     releases_url: String,
     /// Where the portable build keeps its data, `null` for other copies.
@@ -28,14 +28,12 @@ pub fn update_info(app: tauri::AppHandle) -> Option<UpdateInfo> {
     }
     let releases_url = releases_url(app.config().plugins.0.get("updater")?)?;
     let package = app.package_info();
-    let portable_dir = portable::data_dir();
-    let replaceable = !cfg!(target_os = "linux") || std::env::var_os("APPIMAGE").is_some();
     Some(UpdateInfo {
         name: package.name.clone(),
         version: package.version.to_string(),
-        self_update: replaceable && portable_dir.is_none(),
+        self_update: !cfg!(target_os = "linux") || std::env::var_os("APPIMAGE").is_some(),
         releases_url,
-        portable_dir: portable_dir.map(|dir| dir.to_string_lossy().into_owned()),
+        portable_dir: portable::data_dir().map(|dir| dir.to_string_lossy().into_owned()),
     })
 }
 

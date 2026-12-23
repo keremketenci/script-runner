@@ -62,7 +62,8 @@ Developed and tested on Linux; Windows and macOS are not tested yet.
 ### Updates and portable use
 
 - In-app updates from the GitHub releases, see [In-app updates](#in-app-updates).
-- A portable Windows zip next to the installers, see [Portable build](#portable-build).
+- A portable Windows zip next to the installers that updates itself too, see
+  [Portable build](#portable-build).
   On Linux the `.AppImage` runs without installing.
 
 ## Safety
@@ -107,8 +108,9 @@ The [portable build](#portable-build) keeps all of this in a `data` folder next 
 
 The app looks at `latest.json` of the newest GitHub release at start (can be turned off in the
 settings, never in `tauri dev`) and installs a new version after a click. If a script is running,
-it asks first, because installing closes the app. Windows, macOS and AppImage copies update
-themselves; the portable zip and `.deb` / `.rpm` get a link to the release page.
+it asks first, because installing closes the app. Windows (installed and
+[portable](#portable-build)), macOS and AppImage copies update themselves; `.deb` / `.rpm` get a
+link to the release page.
 
 - The release workflow signs the update files with the secret `TAURI_SIGNING_PRIVATE_KEY`
   (and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` if the key has one); the public key is in
@@ -118,7 +120,8 @@ themselves; the portable zip and `.deb` / `.rpm` get a link to the release page.
 - Only a published release counts: drafts and pre-releases are not the "latest" release.
 
 The code is in `src/components/AppUpdate.tsx` (check, install, banner), `UpdateSettings` in
-`src/components/SettingsPanel.tsx` and `src-tauri/src/update.rs`.
+`src/components/SettingsPanel.tsx`, `src-tauri/src/update.rs` and, for the portable build,
+`src-tauri/src/portable_update.rs`.
 
 ## Portable build
 
@@ -127,6 +130,17 @@ The release workflow also uploads `script-runner_<version>_x64-portable.zip`: th
 moves the app data folder and the webview's data (`localStorage`) into `data` next to it.
 The PC needs WebView2, which Windows 11 has. Keep the folder somewhere writable (not
 "Program Files").
+
+The updater plugin would run setup.exe, which installs a second copy, so the portable build
+replaces its exe itself (`src-tauri/src/portable_update.rs`):
+
+- The release workflow signs the zip and adds it to `latest.json` as `windows-x86_64-portable`.
+  The plugin downloads it and checks the signature, which must also be made for that version.
+- Only then the new exe is written next to the running one, the running one is renamed to
+  `script-runner-update.old`, and the new one gets its name, also if you renamed it. If a step
+  fails, the old exe is put back. The next start deletes the old one. Other files are not touched.
+- In a folder that is not writable, or when a release has no portable entry, the app says so and
+  shows a link to the release page.
 
 ## Examples
 
@@ -179,6 +193,7 @@ cargo clippy --all-targets
   - `history.rs`: `history.json`
   - `update.rs`: what the in-app updater needs to know about this copy
   - `portable.rs`: the portable Windows build's data folder
+  - `portable_update.rs`: replaces the exe of the portable Windows build with a new version
 - `src/` (React)
   - `components/`: UI parts such as `FileBrowser`, `TerminalView`, `SequenceEditor`
   - `lib/`: typed wrappers for the Rust commands, settings
@@ -192,9 +207,10 @@ cargo clippy --all-targets
 1. Set the same version in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`
    (run a build afterwards so `package-lock.json` and `Cargo.lock` follow).
 2. Commit, then push a tag such as `v1.0.0`. The release workflow builds everything and
-   attaches it to a draft release.
-3. Check the draft on GitHub and publish it as a normal release (not a pre-release),
-   otherwise installed copies do not see the update.
+   attaches it to a draft release. If a job fails, use "Re-run failed jobs": all files go into
+   the same release.
+3. When every job is done, check the draft on GitHub and publish it as a normal release (not a
+   pre-release), otherwise installed copies do not see the update.
 
 ### Notes
 

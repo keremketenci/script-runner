@@ -2,6 +2,8 @@ mod browser;
 mod config;
 mod history;
 mod portable;
+#[cfg(windows)]
+mod portable_update;
 mod runner;
 mod session;
 mod update;
@@ -12,6 +14,9 @@ use tauri::{Emitter, Manager, RunEvent, WindowEvent};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    #[cfg(windows)]
+    portable_update::clean_up();
+
     let mut context = tauri::generate_context!();
     // Portable build: moves the app data folder (config.json, history.json) and the
     // webview's data (localStorage) next to the exe
@@ -56,7 +61,13 @@ pub fn run() {
             session::session_running,
             session::stop_before_update,
             session::quit_app,
-            update::update_info
+            update::update_info,
+            #[cfg(windows)]
+            portable_update::portable_update_problem,
+            #[cfg(windows)]
+            portable_update::download_portable_update,
+            #[cfg(windows)]
+            portable_update::install_portable_update
         ])
         .on_window_event(|window, event| {
             // Closing the window while a script runs would kill it without warning, so ask

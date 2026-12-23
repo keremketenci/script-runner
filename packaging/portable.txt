@@ -6,5 +6,5 @@ normal folders.
 
 Keep the program in a folder you can write to (not "Program Files").
 
-Updates: the program tells you when a new version is out. Download the new portable zip and
-replace the exe; keep the "data" folder.
+Updates: the program tells you when a new version is out and installs it after a click. Only
+the exe is replaced; the "data" folder and everything else here stays as it is.

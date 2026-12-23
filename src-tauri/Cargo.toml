@@ -27,7 +27,11 @@ tauri-plugin-dialog = "2"
 which = "8.0.6"
 # In-app updates from the GitHub releases
 tauri-plugin-process = "2"
-tauri-plugin-updater = "2"
+tauri-plugin-updater = "2.14"
+
+# Unpacking the update of the portable build
+[target.'cfg(windows)'.dependencies]
+zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration

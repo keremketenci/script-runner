@@ -172,6 +172,8 @@
     "later": "Later",
     "checkFailed": "Could not check for updates: no internet connection, or the newest release has no update information.",
     "installFailed": "The update could not be installed. Try again, or download it from the release page.",
+    "noPortableFile": "This release has no file for updating the portable version. Download it by hand.",
+    "folderNotWritable": "The program's folder cannot be written to, so the update cannot be installed there. Download it by hand.",
     "stopTitle": "A script is still running",
     "stopText": "Installing the update closes the app, which stops the running script.",
     "stopConfirm": "Stop and install"

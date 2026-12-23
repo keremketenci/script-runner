@@ -172,6 +172,8 @@
     "later": "Sonra",
     "checkFailed": "Güncellemeler kontrol edilemedi: internet bağlantısı yok ya da en yeni sürümde güncelleme bilgisi bulunmuyor.",
     "installFailed": "Güncelleme kurulamadı. Tekrar dene ya da sürüm sayfasından indir.",
+    "noPortableFile": "Bu sürümde taşınabilir programı güncelleyecek dosya yok. Elle indirebilirsin.",
+    "folderNotWritable": "Programın klasörüne yazılamadığı için güncelleme oraya kurulamıyor. Elle indirebilirsin.",
     "stopTitle": "Bir script hâlâ çalışıyor",
     "stopText": "Güncellemeyi kurmak uygulamayı kapatır, çalışan script de durdurulur.",
     "stopConfirm": "Durdur ve kur"
