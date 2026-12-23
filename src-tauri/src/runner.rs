@@ -400,34 +400,43 @@ mod tests {
     #[test]
     fn appimage_variables_are_removed_or_cleaned() {
         let app_folder = Path::new("/tmp/.mount_scriptAbc");
+        // Path lists, with the separator of the system that runs the test
+        let list = |paths: &[&str]| std::env::join_paths(paths).unwrap();
         let variables = [
-            ("PYTHONHOME", "/tmp/.mount_scriptAbc/usr/"),
-            ("PYTHONPATH", "/tmp/.mount_scriptAbc/usr/share/pyshared/:"),
+            ("PYTHONHOME", "/tmp/.mount_scriptAbc/usr/".into()),
+            (
+                "PYTHONPATH",
+                list(&["/tmp/.mount_scriptAbc/usr/share/pyshared/", ""]),
+            ),
             (
                 "PATH",
-                "/tmp/.mount_scriptAbc/usr/bin:/usr/local/bin:/usr/bin",
+                list(&[
+                    "/tmp/.mount_scriptAbc/usr/bin",
+                    "/usr/local/bin",
+                    "/usr/bin",
+                ]),
             ),
             (
                 "XDG_DATA_DIRS",
-                "/tmp/.mount_scriptAbc/usr/share:/usr/share",
+                list(&["/tmp/.mount_scriptAbc/usr/share", "/usr/share"]),
             ),
-            ("APPDIR", "/tmp/.mount_scriptAbc"),
-            ("GDK_BACKEND", "x11"),
-            ("HOME", "/home/someone"),
-            ("LANG", "tr_TR.UTF-8"),
+            ("APPDIR", "/tmp/.mount_scriptAbc".into()),
+            ("GDK_BACKEND", "x11".into()),
+            ("HOME", "/home/someone".into()),
+            ("LANG", "tr_TR.UTF-8".into()),
         ]
-        .map(|(name, value)| (OsString::from(name), OsString::from(value)));
+        .map(|(name, value)| (OsString::from(name), value));
 
         let changes = undo_app_folder(variables.into_iter(), app_folder);
-        let set = |name: &str, value: &str| EnvChange::Set(name.into(), value.into());
+        let set = |name: &str, paths: &[&str]| EnvChange::Set(name.into(), list(paths));
         let remove = |name: &str| EnvChange::Remove(name.into());
         assert_eq!(
             changes,
             [
                 remove("PYTHONHOME"),
                 remove("PYTHONPATH"),
-                set("PATH", "/usr/local/bin:/usr/bin"),
-                set("XDG_DATA_DIRS", "/usr/share"),
+                set("PATH", &["/usr/local/bin", "/usr/bin"]),
+                set("XDG_DATA_DIRS", &["/usr/share"]),
                 remove("APPDIR"),
                 remove("GDK_BACKEND"),
             ]
